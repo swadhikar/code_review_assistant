@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field, validator
 from typing import List, Optional, Dict
-from constants import ReviewTypeEnum, LanguageEnum, DetailLevelEnum
+from src.constants import ReviewTypeEnum, LanguageEnum, DetailLevelEnum
 
 
 class CodeReviewRequest(BaseModel):

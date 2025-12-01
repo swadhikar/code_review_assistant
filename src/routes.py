@@ -3,7 +3,7 @@ API Routes for Code Review Assistant
 """
 from fastapi import APIRouter, HTTPException, status
 from src.models import *
-from src.llm_handler import get_openai_handler
+from src.llm_handler import get_llm_handler
 from src.prompt_templates import PromptTemplates, ReviewType, get_system_prompt
 from src.utils import get_file_info, CodeValidator
 import logging
@@ -41,11 +41,16 @@ async def review_code(request: CodeReviewRequest):
                 )
         
         # Get LLM handler
-        handler = get_openai_handler()
-        review_type = request.review_type.value
+        handler = get_llm_handler()
+        review_type = request.review_type
+        
+        logger.info(f"Reviewing code with review type: {review_type}")
         
         # Get prompts
         system_prompt = get_system_prompt(review_type)
+        
+        logger.info(f"System prompt for review type {review_type}: \n{system_prompt}")
+        
         user_prompt = PromptTemplates.get_code_review_prompt(
             code=request.code,
             review_type=review_type,
@@ -53,11 +58,15 @@ async def review_code(request: CodeReviewRequest):
             context=request.context
         )
         
+        logger.info(f"User prompt generated for review.")
+        
         # Generate review
         response = await handler.generate_completion(
             prompt=user_prompt,
             system_prompt=system_prompt
         )
+        
+        logger.info(f"Review generated successfully.")
         
         return CodeReviewResponse(
             review=response["content"],
@@ -101,7 +110,7 @@ async def generate_tests(request: TestGenerationRequest):
                     detail=f"Invalid Python syntax: {error}"
                 )
         
-        handler = get_openai_handler()
+        handler = get_llm_handler()
         
         prompts = PromptTemplates.get_test_generation_prompt(
             code=request.code,
@@ -146,7 +155,7 @@ async def explain_code(request: CodeExplanationRequest):
     - **detail_level**: Level of detail (beginner, medium, advanced)
     """
     try:
-        handler = get_openai_handler()
+        handler = get_llm_handler()
         
         prompts = PromptTemplates.get_code_explanation_prompt(
             code=request.code,
@@ -198,7 +207,7 @@ async def suggest_refactoring(request: RefactoringRequest):
                     detail=f"Invalid Python syntax: {error}"
                 )
         
-        handler = get_openai_handler()
+        handler = get_llm_handler()
         
         prompts = PromptTemplates.get_refactoring_prompt(
             code=request.code,
@@ -243,7 +252,7 @@ async def detect_bugs(request: BugDetectionRequest):
     - **error_message**: Optional error message to help with diagnosis
     """
     try:
-        handler = get_openai_handler()
+        handler = get_llm_handler()
         
         prompts = PromptTemplates.get_bug_detection_prompt(
             code=request.code,
@@ -321,7 +330,7 @@ async def analyze_complexity(request: CodeAnalysisRequest):
     Returns time/space complexity analysis
     """
     try:
-        handler = get_openai_handler()
+        handler = get_llm_handler()
         
         prompts = PromptTemplates.get_complexity_analysis_prompt(
             code=request.code,
