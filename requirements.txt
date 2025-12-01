@@ -1,0 +1,25 @@
+# Core Framework
+fastapi
+uvicorn[standard]
+pydantic
+
+# LLM & AI
+openai
+
+# Code Analysis
+ast-comments
+pylint
+radon  # Code complexity metrics
+bandit  # Security analysis
+
+# Utilities
+python-dotenv
+python-multipart
+aiofiles
+
+# Optional: For RAG features (Phase 2)
+# chromadb==0.4.18
+# sentence-transformers==2.2.2
+
+# Segregating tiktoken due to compatibility issues
+tiktoken==0.12.0
